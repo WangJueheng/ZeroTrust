@@ -1,0 +1,38 @@
+{
+  "verge": [
+    "https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.6.0/Clash.Verge_2.6.0_aarch64.app.tar.gz",
+    "1fff1a82af79237d9f93e424660a59cf032c067e53f711fada74717757e8eb7b"
+  ],
+  "Alamofire": [
+    "https://codeload.github.com/Alamofire/Alamofire/tar.gz/refs/tags/5.9.1",
+    "1b989a3a13aab47a6771b3b74719840a152f87c18cc46972c9f698212b92b6dd"
+  ],
+  "CocoaLumberjack": [
+    "https://codeload.github.com/CocoaLumberjack/CocoaLumberjack/tar.gz/refs/tags/3.8.5",
+    "c916ae93624b6d65a6c8732ff3ee8677abd26cabd52488cb31deab8e1fc396a9"
+  ],
+  "FlexibleDiff": [
+    "https://codeload.github.com/RACCommunity/FlexibleDiff/tar.gz/refs/tags/0.0.9",
+    "02b66ec44de2216f69070181a2d33d98da71fc3a7e62dec5d66ac5c5131f44a8"
+  ],
+  "GzipSwift": [
+    "https://codeload.github.com/1024jp/GzipSwift/tar.gz/refs/tags/5.1.1",
+    "6e3b3e5d5d6a6fa63f801f02d01b4998a5c7313e01f5d4d9e004898bca652c89"
+  ],
+  "LetsMove": [
+    "https://codeload.github.com/potionfactory/LetsMove/tar.gz/refs/tags/v1.25",
+    "c136448694bab5345ce7ba5b279950f2038cf9cde0fc7ad459fc706ed1f3f76d"
+  ],
+  "RxSwift": [
+    "https://codeload.github.com/ReactiveX/RxSwift/tar.gz/refs/tags/6.9.0",
+    "3ca998e61414061fac2f6aac6b4ba5599d85665925c2dec19aa6d9dd2ba2ec4a"
+  ],
+  "Starscream": [
+    "https://codeload.github.com/daltoniam/Starscream/tar.gz/refs/tags/3.1.1",
+    "52c4b29e74a88a3fde2cddbb8316b09aadefefc5769220a808c2b0c8743dafd1"
+  ],
+  "SwiftyJSON": [
+    "https://codeload.github.com/SwiftyJSON/SwiftyJSON/tar.gz/refs/tags/5.0.2",
+    "9f68bbfc3ee2583cb8d30a2c99d3fe9cca660fb43c644a031dccd6b77e11b2e9"
+  ]
+}

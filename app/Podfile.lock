@@ -1,0 +1,66 @@
+PODS:
+  - Alamofire (5.9.1)
+  - CocoaLumberjack/Core (3.8.5)
+  - CocoaLumberjack/Swift (3.8.5):
+    - CocoaLumberjack/Core
+  - FlexibleDiff (0.0.9)
+  - GzipSwift (5.1.1)
+  - LetsMove (1.25)
+  - RxCocoa (6.9.0):
+    - RxRelay (= 6.9.0)
+    - RxSwift (= 6.9.0)
+  - RxRelay (6.9.0):
+    - RxSwift (= 6.9.0)
+  - RxSwift (6.9.0)
+  - Starscream (3.1.1)
+  - SwiftyJSON (5.0.2)
+
+DEPENDENCIES:
+  - Alamofire (from `../vendor/Alamofire`)
+  - CocoaLumberjack/Swift (from `../vendor/CocoaLumberjack`)
+  - FlexibleDiff (from `../vendor/FlexibleDiff`)
+  - GzipSwift (from `../vendor/GzipSwift`)
+  - LetsMove (from `../vendor/LetsMove`)
+  - RxCocoa (from `../vendor/RxSwift`)
+  - RxRelay (from `../vendor/RxSwift`)
+  - RxSwift (from `../vendor/RxSwift`)
+  - Starscream (from `../vendor/Starscream`)
+  - SwiftyJSON (from `../vendor/SwiftyJSON`)
+
+EXTERNAL SOURCES:
+  Alamofire:
+    :path: "../vendor/Alamofire"
+  CocoaLumberjack:
+    :path: "../vendor/CocoaLumberjack"
+  FlexibleDiff:
+    :path: "../vendor/FlexibleDiff"
+  GzipSwift:
+    :path: "../vendor/GzipSwift"
+  LetsMove:
+    :path: "../vendor/LetsMove"
+  RxCocoa:
+    :path: "../vendor/RxSwift"
+  RxRelay:
+    :path: "../vendor/RxSwift"
+  RxSwift:
+    :path: "../vendor/RxSwift"
+  Starscream:
+    :path: "../vendor/Starscream"
+  SwiftyJSON:
+    :path: "../vendor/SwiftyJSON"
+
+SPEC CHECKSUMS:
+  Alamofire: f36a35757af4587d8e4f4bfa223ad10be2422b8c
+  CocoaLumberjack: bce31163a718ce05c83af5ed7f04ef64ffd611c3
+  FlexibleDiff: b9ee9b8305b42c784f5dd40589203c97c55bbaa0
+  GzipSwift: 893f3e48e597a1a4f62fafcb6514220fcf8287fa
+  LetsMove: 36bc4fd08e50e29629073ca8753a44c149da749e
+  RxCocoa: ac16414696ae706516be3e1ab00fcce5bdc9be8a
+  RxRelay: 6b0c930e5cef57d5fe2032571e5e65b78e3cbdb1
+  RxSwift: 31649ace6aceeb422e16ff71c60804f9c3281ed9
+  Starscream: 4bb2f9942274833f7b4d296a55504dcfc7edb7b0
+  SwiftyJSON: 576fbf26942d5ef414daad8870b1642413ecc00c
+
+PODFILE CHECKSUM: f6eae992b2c6006e5e1bfaad0e727148d6a4de48
+
+COCOAPODS: 1.17.0

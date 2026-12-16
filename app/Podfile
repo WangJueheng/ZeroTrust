@@ -1,0 +1,33 @@
+source 'https://cdn.cocoapods.org/'
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      # Force Swift 5.0 for all pods to maintain Xcode 15 compatibility
+      if config.build_settings['SWIFT_VERSION'] && Gem::Version.new(config.build_settings['SWIFT_VERSION']) > Gem::Version.new('5.0')
+        config.build_settings['SWIFT_VERSION'] = '5.0'
+      end
+
+      # Ensure minimum deployment target
+      if config.build_settings['MACOSX_DEPLOYMENT_TARGET'] == '' || Gem::Version.new(config.build_settings['MACOSX_DEPLOYMENT_TARGET']) < Gem::Version.new("10.14")
+        config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '10.14'
+      end
+    end
+  end
+end
+
+target 'ClashX' do
+  platform :osx, '13.0'
+  inhibit_all_warnings!
+  use_modular_headers!
+  pod 'LetsMove', :path => '../vendor/LetsMove'
+  pod 'Alamofire', :path => '../vendor/Alamofire'
+  pod 'SwiftyJSON', :path => '../vendor/SwiftyJSON'
+  pod 'RxSwift', :path => '../vendor/RxSwift'
+  pod 'RxCocoa', :path => '../vendor/RxSwift'
+  pod 'CocoaLumberjack/Swift', :path => '../vendor/CocoaLumberjack'
+  pod 'Starscream', :path => '../vendor/Starscream'
+  pod 'FlexibleDiff', :path => '../vendor/FlexibleDiff'
+  pod 'GzipSwift', :path => '../vendor/GzipSwift'
+  pod 'RxRelay', :path => '../vendor/RxSwift'
+end

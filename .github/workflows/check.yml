@@ -1,0 +1,21 @@
+name: Repository checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check scripts and metadata
+        run: |
+          bash -n app/package.sh
+          bash -n scripts/smoke.sh
+          python3 -m py_compile scripts/prepare.py app/ClashX/goClash/build_clash_universal.py
+          python3 -m json.tool scripts/assets.json >/dev/null
+          plutil -lint app/ClashX/Info.plist app/ClashX.xcodeproj/project.pbxproj
+          ruby -c app/Podfile
+          make -n verify

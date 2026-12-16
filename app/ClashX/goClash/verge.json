@@ -1,0 +1,9 @@
+{
+  "tag_name": "v2.6.0",
+  "assets": [
+    {
+      "name": "Clash.Verge_2.6.0_aarch64.app.tar.gz",
+      "digest": "sha256:1fff1a82af79237d9f93e424660a59cf032c067e53f711fada74717757e8eb7b"
+    }
+  ]
+}
