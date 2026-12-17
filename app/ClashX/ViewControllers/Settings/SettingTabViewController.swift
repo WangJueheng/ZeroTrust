@@ -81,6 +81,7 @@ final class MaxPreferences: SettingsPane {
         statusLine.font = .systemFont(ofSize:12)
         statusLine.textColor = .secondaryLabelColor
         let dot=label("●")
+        dot.font = .systemFont(ofSize:8)
         let modes=NSSegmentedControl(labels:[tr("手动","Manual"),tr("自动","Automatic")],trackingMode:.selectOne,target:dav,action:#selector(WebDAVBackup.mode(_:)))
         let setup=NSButton(title:tr("配置…","Configure…"),target:dav,action:#selector(WebDAVBackup.configure(_:)))
         let upload=NSButton(title:tr("立即备份…","Back up now…"),target:dav,action:#selector(WebDAVBackup.choose(_:)))
@@ -96,7 +97,7 @@ final class MaxPreferences: SettingsPane {
         }
         sync()
         NotificationCenter.default.addObserver(forName:WebDAVBackup.changed,object:nil,queue:.main){ _ in sync() }
-        let backup=section("WebDAV","icloud",[row([dot,label(tr("坚果云","Nutstore")),NSView(),modes,setup]),row([statusLine,NSView(),upload])])
+        let backup=section("WebDAV","icloud",[row([dot,label(tr("坚果云","Nutstore")),NSView(),modes,setup],gap:7),row([statusLine,NSView(),upload])])
         arrange([header,appearance,proxy,sites,backup])
         NotificationCenter.default.addObserver(self, selector:#selector(refresh), name:NSMenu.didEndTrackingNotification, object:nil)
         refresh()

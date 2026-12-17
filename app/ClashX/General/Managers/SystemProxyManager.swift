@@ -10,8 +10,28 @@ final class SystemProxyManager {
     private var session: SCPreferences?
     var hasSession: Bool {session != nil}
 
+    // Only an explicit action in Settings may show the authorization dialog.
+    private func networkRight(interactive: Bool) -> Bool {
+        if auth == nil && interactive { _ = AuthorizationCreate(nil,nil,[],&auth) }
+        guard let auth else{return false}
+        return "system.preferences.network".withCString { name in
+            var item=AuthorizationItem(name:name,valueLength:0,value:nil,flags:0)
+            return withUnsafeMutablePointer(to:&item) { pointer in
+                var rights=AuthorizationRights(count:1,items:pointer)
+                let flags:AuthorizationFlags = interactive ? [.extendRights,.interactionAllowed] : [.extendRights]
+                return AuthorizationCopyRights(auth,&rights,nil,flags,nil)==errAuthorizationSuccess
+            }
+        }
+    }
+    func canSwitchFromMenu() -> Bool {
+        guard !busy, session != nil else{return false}
+        if networkRight(interactive:false){return true}
+        session=nil
+        return false
+    }
+
     private func lockSession() -> SCPreferences? {
-        if auth == nil { _ = AuthorizationCreate(nil,nil,[],&auth) }
+        guard networkRight(interactive:session == nil) else {session=nil;return nil}
         guard let auth, let prefs=session ?? SCPreferencesCreateWithAuthorization(nil,"ZeroTrust" as CFString,nil,auth) else {return nil}
         SCPreferencesSynchronize(prefs)
         guard SCPreferencesLock(prefs,false) else {return nil}
@@ -37,6 +57,7 @@ final class SystemProxyManager {
         }
     }
     private var busy = false
+    var menuFailure: ((String)->Void)?
     var active: Bool { defaults.dictionary(forKey: key) != nil }
 
     private func primary() -> String? {
@@ -74,7 +95,7 @@ final class SystemProxyManager {
         busy = true
         defer { busy = false }
         func fail(_ message: String) -> Bool {
-            NSAlert.alert(with: message)
+            if let menuFailure {menuFailure(message)} else {NSAlert.alert(with: message)}
             return false
         }
         let saved = defaults.dictionary(forKey: key)

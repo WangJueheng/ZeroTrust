@@ -561,11 +561,25 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         profileItem.toolTip = profile
     }
     @objc private func toggleQuickProxy() {
-        quickMenu.cancelTracking()
-        DispatchQueue.main.async {
-            self.actionSetSystemProxy(nil)
-            self.refreshHeader()
+        let proxy=SystemProxyManager.shared
+        quickSwitch.isEnabled=false
+        defer {quickSwitch.isEnabled=true}
+        refreshHeader()
+        guard proxy.active || (RemoteControlManager.selectConfig == nil && standaloneCoreAlive()==1 && standaloneMixedPort()>0) else {
+            quickState.stringValue=tr("请检查本地内核","Check local core")
+            return
         }
+        guard proxy.canSwitchFromMenu() else {
+            quickState.stringValue=tr("请在设置中授权","Grant access in Settings")
+            return
+        }
+        var failure:String?
+        proxy.menuFailure={failure=$0}
+        defer {proxy.menuFailure=nil}
+        actionSetSystemProxy(nil)
+        refreshHeader()
+        quickState.toolTip=failure
+        if failure != nil {quickState.stringValue=tr("请在设置中重试","Retry in Settings")}
     }
 
     private func styleMenu(){
