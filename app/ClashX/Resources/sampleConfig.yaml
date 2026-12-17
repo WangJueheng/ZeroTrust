@@ -1,4 +1,4 @@
-# ZeroTrust starter profile. Import your own YAML in Settings > DNS & Tunnel > Configs.
+# ZeroTrust starter profile. Import your own YAML in Settings > Network > Configs.
 # ~/.config/zerotrust/
 
 mode: rule

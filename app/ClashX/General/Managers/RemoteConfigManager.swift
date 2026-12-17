@@ -653,6 +653,9 @@ class RemoteConfigManager {
                         try FileManager.default.removeItem(atPath: savePath)
                     }
                     try newConfig.write(to: URL(fileURLWithPath: savePath), atomically: true, encoding: .utf8)
+                    if savePath == Paths.localConfigPath(for:config.name) {
+                        WebDAVBackup.shared.updated(name:config.name,data:Data(newConfig.utf8))
+                    }
                     complete?(nil)
                 } catch let err {
                     complete?(err.localizedDescription)

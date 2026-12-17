@@ -17,9 +17,9 @@
 
 ## 发布步骤
 
-1. 在新分支修改，更新 CHANGELOG.md、Xcode 的 CURRENT_PROJECT_VERSION、app/package.sh 的文件名和 scripts/smoke.sh 的镜像匹配规则。每次使用空的 app/dist 目录。版本以客户端迭代为准，例如下一版使用 r12。
+1. 在新分支修改，更新 CHANGELOG.md、Xcode 的 CURRENT_PROJECT_VERSION、app/package.sh 的文件名和 scripts/smoke.sh 的镜像匹配规则。每次使用空的 app/dist 目录。版本以客户端迭代为准，例如下一版使用 r13。
 2. 从干净检出运行 make verify，检查 git status、第三方许可、图标授权、签名状态及变更记录。仓库不含发布凭据，工作流不会上传安装包。
-3. 合并后执行 `git tag -a r12 -m "ZeroTrust R12"`，按需推送 main 和新标签。将对应构建的 DMG、校验文件及必要的第三方源码和声明放在 GitHub Release。临时签名构建标为预览版，注明未公证。
+3. 合并后执行 `git tag -a r13 -m "ZeroTrust R13"`，按需推送 main 和新标签。将对应构建的 DMG、校验文件及必要的第三方源码和声明放在 GitHub Release。临时签名构建标为预览版，注明未公证。
 4. 出现回归时先备份本地配置，从前一个标签构建或使用已验证的旧镜像。不要移动已发布的标签。
 
 ## 首次推送
@@ -29,7 +29,7 @@
 ```sh
 git remote add origin https://github.com/OWNER/ZeroTrust.git
 git push -u origin main
-git push origin r11
+git push origin r12
 ```
 
-若从 Git bundle 恢复，先执行 `git clone ZeroTrust-r11.bundle ZeroTrust`，然后用 `git remote set-url origin https://github.com/OWNER/ZeroTrust.git` 替代上面的 add 命令。
+若从 Git bundle 恢复，先执行 `git clone ZeroTrust-r12.bundle ZeroTrust`，然后用 `git remote set-url origin https://github.com/OWNER/ZeroTrust.git` 替代上面的 add 命令。

@@ -143,7 +143,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     }
                 }
             }
-            exit(labels.count==4 && labels.first==tr("通用","General") && labels.last==tr("关于","About") ? 0 : 2)
+            exit(labels == [tr("通用","General"),tr("设置","Settings"),tr("网络","Network"),tr("关于","About")] ? 0 : 2)
         }
         Logger.log("applicationDidFinishLaunching")
         Logger.log("Appversion: \(AppVersionUtil.currentVersion) \(AppVersionUtil.currentBuild)")

@@ -19,10 +19,10 @@ class SettingTabViewController: NSTabViewController, NibLoadable {
             }
         }
         let home = NSTabViewItem(viewController: MaxPreferences())
-        home.label = tr("网络与外观","Network & Appearance")
+        home.label = tr("设置","Settings")
         insertTabViewItem(home, at: 1)
         let net = NSTabViewItem(viewController: NetworkPreferences())
-        net.label = tr("DNS 与隧道","DNS & Tunnel")
+        net.label = tr("网络","Network")
         insertTabViewItem(net,at:2)
         let auto = NSTabViewItem(viewController:InfoPane())
         auto.label=tr("关于","About")
@@ -72,7 +72,15 @@ final class MaxPreferences: SettingsPane {
             setting(tr("代理模式","Proxy mode"),modeButton),setting(tr("终端","Terminal"),button(tr("复制终端命令","Copy shell command"),#selector(copyShell))),setting(tr("节点延迟","Node latency"),button(tr("测速","Benchmark"),#selector(benchmark)))])
         let sites=section(tr("网站检测","Website checks"),"globe",[
             setting(tr("通过本地 Mihomo 检测网页响应","Check via local Mihomo"),button(tr("检测网站…","Test sites…"),#selector(checkSites(_:))))])
-        arrange([header,appearance,proxy,sites])
+        let dav=WebDAVBackup.shared
+        let statusLine=NSTextField(labelWithString:dav.summary)
+        statusLine.font = .systemFont(ofSize:12)
+        statusLine.textColor = .secondaryLabelColor
+        NotificationCenter.default.addObserver(forName:WebDAVBackup.changed,object:nil,queue:.main){ [weak statusLine] _ in statusLine?.stringValue=dav.summary }
+        let setup=NSButton(title:tr("配置…","Configure…"),target:dav,action:#selector(WebDAVBackup.configure(_:)))
+        let upload=NSButton(title:tr("备份文件…","Back up file…"),target:dav,action:#selector(WebDAVBackup.choose(_:)))
+        let backup=section("WebDAV","icloud",[row([label(tr("坚果云","Nutstore")),NSView(),upload,setup]),statusLine])
+        arrange([header,appearance,proxy,sites,backup])
         NotificationCenter.default.addObserver(self, selector:#selector(refresh), name:NSMenu.didEndTrackingNotification, object:nil)
         refresh()
     }
