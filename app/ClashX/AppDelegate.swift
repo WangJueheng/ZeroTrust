@@ -162,6 +162,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func postFinishLaunching() {
         Logger.log("postFinishLaunching")
+        WebDAVBackup.shared.start()
         defer {
             statusItem.menu = compactMenu()
             DispatchQueue.main.asyncAfter(deadline: .now() + 8) {

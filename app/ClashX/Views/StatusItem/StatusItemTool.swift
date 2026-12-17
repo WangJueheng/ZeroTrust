@@ -10,8 +10,16 @@ import AppKit
 
 enum StatusItemTool {
     static func updateBrand(){
-        let dark=NSApp.effectiveAppearance.bestMatch(from:[.darkAqua,.aqua]) == .darkAqua
-        NSApp.applicationIconImage=AboutIcon.artwork(dark,size:1024)
+        let theme=UserDefaults.standard.integer(forKey:"maxTheme")
+        let dark=theme==2 || (theme==0 && NSApp.effectiveAppearance.bestMatch(from:[.darkAqua,.aqua]) == .darkAqua)
+        let art=AboutIcon.artwork(dark,size:1024)
+        guard let bitmap=art.cgImage(forProposedRect:nil,context:nil,hints:nil) else{return}
+        let icon=NSImage(cgImage:bitmap,size:art.size)
+        NSApp.applicationIconImage=icon
+        let view=NSImageView(image:icon)
+        view.imageScaling = .scaleProportionallyUpOrDown
+        NSApp.dockTile.contentView=view
+        NSApp.dockTile.display()
     }
     static func cloud(_ enabled:Bool)->NSImage {
         let image=NSImage(size:NSSize(width:20,height:18),flipped:false){ _ in
@@ -30,12 +38,10 @@ enum StatusItemTool {
                 ctx.setStrokeColor(NSColor.black.cgColor)
                 ctx.setLineWidth(width);ctx.setLineCap(.round)
                 ctx.move(to:a)
-                if clear && width<2 {ctx.addCurve(to:b,control1:CGPoint(x:9,y:3),control2:CGPoint(x:9,y:17))}
-                else {ctx.addLine(to:b)}
+                ctx.addLine(to:b)
                 ctx.strokePath()
                 NSGraphicsContext.restoreGraphicsState()
             }
-            line(NSPoint(x:2,y:5),NSPoint(x:16,y:12),1.2,true)
             if !enabled {
                 let a=NSPoint(x:2,y:16),b=NSPoint(x:18,y:1.7)
                 line(a,b,4,true);line(a,b,1.6,false)

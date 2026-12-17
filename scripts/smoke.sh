@@ -1,6 +1,6 @@
 set -eu
 mount=$(mktemp -d "$TMPDIR/MaxTest.XXXXXX")
-hdiutil attach -readonly -nobrowse -mountpoint "$mount"  app/dist/*R12*.dmg >/dev/null
+hdiutil attach -readonly -nobrowse -mountpoint "$mount"  app/dist/*R13*.dmg >/dev/null
 trap 'hdiutil detach "$mount" >/dev/null' EXIT
 app="$mount/ZeroTrust.app"
 codesign --verify --deep --strict "$app"

@@ -7,6 +7,35 @@ final class SystemProxyManager {
     private let key = "localProxyReceipt"
     private let defaults = UserDefaults.standard
     private var auth: AuthorizationRef?
+    private var session: SCPreferences?
+    var hasSession: Bool {session != nil}
+
+    private func lockSession() -> SCPreferences? {
+        if auth == nil { _ = AuthorizationCreate(nil,nil,[],&auth) }
+        guard let auth, let prefs=session ?? SCPreferencesCreateWithAuthorization(nil,"ZeroTrust" as CFString,nil,auth) else {return nil}
+        SCPreferencesSynchronize(prefs)
+        guard SCPreferencesLock(prefs,false) else {return nil}
+        session=prefs
+        return prefs
+    }
+
+    func toggleSession() {
+        guard !busy else{return}
+        if hasSession {
+            guard restore() else{return}
+            session=nil
+            if let auth {AuthorizationFree(auth,.destroyRights)}
+            auth=nil
+        } else {
+            busy=true
+            defer {busy=false}
+            guard let prefs=lockSession() else {
+                NSAlert.alert(with:tr("未取得网络设置权限","Network authorization unavailable"))
+                return
+            }
+            SCPreferencesUnlock(prefs)
+        }
+    }
     private var busy = false
     var active: Bool { defaults.dictionary(forKey: key) != nil }
 
@@ -50,9 +79,7 @@ final class SystemProxyManager {
         }
         let saved = defaults.dictionary(forKey: key)
         guard let id = saved?["service"] as? String ?? primary() else { return fail(tr("未找到活动网络，请检查 Wi-Fi 或以太网连接。","No active network service.")) }
-        if auth == nil { _ = AuthorizationCreate(nil, nil, [], &auth) }
-        guard let auth, let prefs = SCPreferencesCreateWithAuthorization(nil, "ZeroTrust" as CFString, nil, auth),
-              SCPreferencesLock(prefs, false) else { return fail(tr("未获得网络设置权限，或其他程序正在修改网络。请重试。","Network settings unavailable. Check authorization and retry.")) }
+        guard let prefs=lockSession() else { return fail(tr("未获得网络设置权限，或其他程序正在修改网络。请重试。","Network settings unavailable. Check authorization and retry.")) }
         defer { SCPreferencesUnlock(prefs) }
         guard let service = SCNetworkServiceCopy(prefs, id as CFString),
               let proto = SCNetworkServiceCopyProtocol(service, kSCNetworkProtocolTypeProxies) else { return fail(tr("该网络服务没有可用的代理设置。","Proxy settings unavailable on this service.")) }

@@ -51,3 +51,14 @@ precondition(Mock.methods==["PROPFIND","PROPFIND","MKCOL","PROPFIND","PUT","PUT"
 print("WebDAV mock passed")
 import Cocoa
 extension NSAlert {static func alert(with:String){fatalError("Unexpected UI")}}
+let root=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+try FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
+defer {try? FileManager.default.removeItem(at:root)}
+for name in ["a.yaml","a.yml","b.YML",".hidden.yaml","note.txt","empty.yaml"] {
+    try Data((name=="empty.yaml" ? "" : name).utf8).write(to:root.appendingPathComponent(name))
+}
+try FileManager.default.createSymbolicLink(at:root.appendingPathComponent("link.yaml"),withDestinationURL:root.appendingPathComponent("a.yaml"))
+try FileManager.default.createDirectory(at:root.appendingPathComponent("nested.yaml"),withIntermediateDirectories:false)
+let names=try WebDAVBackup.files(in:root).map{$0.lastPathComponent}
+precondition(names==["a.yaml","b.YML"])
+print("Folder scan passed")

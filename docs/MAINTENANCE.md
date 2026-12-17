@@ -29,7 +29,7 @@
 ```sh
 git remote add origin https://github.com/OWNER/ZeroTrust.git
 git push -u origin main
-git push origin r12
+git push origin r13
 ```
 
-若从 Git bundle 恢复，先执行 `git clone ZeroTrust-r12.bundle ZeroTrust`，然后用 `git remote set-url origin https://github.com/OWNER/ZeroTrust.git` 替代上面的 add 命令。
+若从 Git bundle 恢复，先执行 `git clone ZeroTrust-r13.bundle ZeroTrust`，然后用 `git remote set-url origin https://github.com/OWNER/ZeroTrust.git` 替代上面的 add 命令。

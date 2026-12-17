@@ -16,6 +16,7 @@ private class ClashWindowsRecorder {
             } else {
                 if NSApp.activationPolicy() == .accessory {
                     NSApp.setActivationPolicy(.regular)
+                    DispatchQueue.main.async {StatusItemTool.updateBrand()}
                 }
             }
         }

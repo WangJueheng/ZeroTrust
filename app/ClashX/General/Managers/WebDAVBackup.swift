@@ -1,6 +1,6 @@
 import Cocoa
 import Security
-import UniformTypeIdentifiers
+import CryptoKit
 
 // Only the fixed HTTPS origin may receive credentials or subscription contents.
 final class NutstoreClient: NSObject, URLSessionTaskDelegate {
@@ -56,11 +56,12 @@ final class WebDAVBackup:NSObject {
     private let worker=DispatchQueue(label:"org.zerotrust.webdav",qos:.utility)
     private let prefs=UserDefaults.standard
     private var user:String {prefs.string(forKey:"davUser") ?? ""}
-    private var enabled:Bool {prefs.bool(forKey:"davAuto")}
+    var configured:Bool {!user.isEmpty}
+    var enabled:Bool {configured && prefs.bool(forKey:"davFolderAuto")}
     private var summaryText:String?
     var summary:String {
         let mode=enabled ? tr("自动备份","Automatic") : tr("手动备份","Manual")
-        if let text=summaryText {return mode+" · "+text}
+        if let text=summaryText {return text}
         if user.isEmpty {return tr("未配置 · 仅备份 YAML","Not configured · YAML files only")}
         return mode+" · /ZeroTrust/"
     }
@@ -91,14 +92,15 @@ final class WebDAVBackup:NSObject {
     private func error(_ code:Int)->String {
         switch code {
         case 0:return tr("连接失败或超时","Connection failed or timed out")
-        case 401,403:return tr("请检查账号、应用密码和权限","Check account, app password and permissions")
+        case 401,403:return tr("请检查账号、应用密码和权限","Check login and permissions")
         case 404,409:return tr("请重新验证云端目录","Verify the folder again")
         case 429,507:return tr("请求过多或云空间不足","Rate limit or storage quota reached")
         default:return tr("请求失败","Request failed")+" · HTTP "+String(code)
         }
     }
     @objc func configure(_ sender:NSButton){
-        guard let window=sender.window else{return}
+        guard !running,let window=sender.window else{return}
+        running=true
         let alert=NSAlert()
         alert.messageText=tr("坚果云 WebDAV","Nutstore WebDAV")
         alert.informativeText=tr("验证会检查或创建 ZeroTrust 文件夹。备份的 YAML 可能含密钥，云端同名文件会被覆盖。","Verification checks or creates the ZeroTrust folder. YAML may contain secrets. Matching cloud files will be replaced.")
@@ -106,9 +108,19 @@ final class WebDAVBackup:NSObject {
         email.placeholderString=tr("坚果云邮箱","Nutstore email")
         let pass=NSSecureTextField()
         pass.placeholderString=user.isEmpty ? tr("第三方应用密码","App password") : tr("留空沿用此账号已保存的密码","Leave blank to reuse saved password")
-        let auto=NSButton(checkboxWithTitle:tr("订阅更新成功后自动备份","Back up after successful subscription updates"),target:nil,action:nil)
-        auto.state=enabled ? .on : .off
-        let stack=NSStackView(views:[NSTextField(labelWithString:NutstoreClient.folder.absoluteString),email,pass,auto])
+        let original=user
+        let watcher=NotificationCenter.default.addObserver(forName:NSControl.textDidChangeNotification,object:email,queue:.main){ _ in pass.stringValue="" }
+        if !original.isEmpty {
+            worker.async {
+                let saved=self.secret(original)
+                DispatchQueue.main.async {
+                    if email.stringValue==original, pass.stringValue.isEmpty, let saved {
+                        pass.stringValue=saved
+                    }
+                }
+            }
+        }
+        let stack=NSStackView(views:[NSTextField(labelWithString:NutstoreClient.folder.absoluteString),email,pass])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing=10
@@ -120,9 +132,12 @@ final class WebDAVBackup:NSObject {
         if !user.isEmpty {alert.addButton(withTitle:tr("断开并清除凭据","Disconnect & Forget"))}
         alert.window.initialFirstResponder=email
         alert.beginSheetModal(for:window){ result in
+            NotificationCenter.default.removeObserver(watcher)
+            self.running=false
             if result == .alertThirdButtonReturn {
+                self.connected=false
                 self.prefs.removeObject(forKey:"davUser")
-                self.prefs.removeObject(forKey:"davAuto")
+                self.prefs.removeObject(forKey:"davFolderAuto")
                 self.worker.async {
                     let code=SecItemDelete(self.query as CFDictionary)
                     DispatchQueue.main.async {self.status(nil)
@@ -134,8 +149,9 @@ final class WebDAVBackup:NSObject {
             guard result == .alertFirstButtonReturn else{return}
             let account=email.stringValue.trimmingCharacters(in:.whitespacesAndNewlines)
             let input=pass.stringValue
-            let on=auto.state == .on
+
             guard account.contains("@"),!account.contains(":"),account.rangeOfCharacter(from:.controlCharacters)==nil else{NSAlert.alert(with:tr("请输入有效邮箱","Enter a valid email"));return}
+            self.running=true
             sender.isEnabled=false
             self.status(tr("正在验证…","Verifying…"))
             self.worker.async {
@@ -143,12 +159,15 @@ final class WebDAVBackup:NSObject {
                 let code=password.isEmpty ? 401 : NutstoreClient().send(account,password)
                 let saved=code==1 && self.store(account,password)
                 DispatchQueue.main.async {
+                    self.running=false
                     sender.isEnabled=true
                     if saved {
                         self.prefs.set(account,forKey:"davUser")
-                        self.prefs.set(on,forKey:"davAuto")
+                        if original != account {self.prefs.set(false,forKey:"davFolderAuto")}
+                        self.connected=true
                         self.status(tr("服务器已验证","Server verified"))
                     }else{
+                        self.connected=false
                         let reason=code==1 ? tr("钥匙串保存失败","Keychain save failed") : self.error(code)
                         self.status(reason)
                         NSAlert.alert(with:reason)
@@ -157,32 +176,85 @@ final class WebDAVBackup:NSObject {
             }
         }
     }
+    private(set) var connected=false
+    private(set) var running=false
+    private var timer:Timer?
+    func start(){
+        guard timer==nil else{return}
+        scan()
+        timer=Timer.scheduledTimer(withTimeInterval:120,repeats:true){ [weak self] _ in self?.scan() }
+    }
+    static func files(in root:URL)throws->[URL] {
+        let keys:Set<URLResourceKey>=[.isRegularFileKey,.isSymbolicLinkKey,.fileSizeKey]
+        let urls=try FileManager.default.contentsOfDirectory(at:root,includingPropertiesForKeys:Array(keys),options:.skipsHiddenFiles)
+        var selected=[String:URL]()
+        for url in urls.sorted(by:{$0.path<$1.path}) {
+            let name=url.deletingPathExtension().lastPathComponent
+            let ext=url.pathExtension.lowercased()
+            guard ["yaml","yml"].contains(ext),NutstoreClient.destination(name) != nil else{continue}
+            let info=try url.resourceValues(forKeys:keys)
+            guard info.isRegularFile==true,info.isSymbolicLink==false,(info.fileSize ?? 0)>0 else{continue}
+            if selected[name]==nil || ext=="yaml" {selected[name]=url}
+        }
+        return selected.values.sorted{$0.path<$1.path}
+    }
+    private func confirm()->Bool {
+        let alert=NSAlert()
+        alert.messageText=tr("备份配置目录中的所有 YAML？","Back up all YAML profiles?")
+        alert.informativeText=kConfigFolderPath+"\n"+tr("仅上传顶层可见 .yaml 和 .yml 文件，可能含密钥。覆盖云端同名文件。自动模式会持续上传新增和变更文件。","Visible top-level .yaml and .yml files may contain secrets. Matching cloud files will be replaced. Automatic mode includes future changes.")
+        alert.addButton(withTitle:tr("继续","Continue"))
+        alert.addButton(withTitle:tr("取消","Cancel"))
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+    @objc func mode(_ sender:NSSegmentedControl){
+        let auto=sender.selectedSegment==1
+        if auto && !confirm(){sender.selectedSegment=0;return}
+        prefs.set(auto,forKey:"davFolderAuto")
+        status(nil)
+        if auto {scan()}
+    }
     @objc func choose(_ sender:NSButton){
         guard !user.isEmpty else{configure(sender);return}
-        guard let window=sender.window else{return}
-        let picker=NSOpenPanel()
-        picker.directoryURL=URL(fileURLWithPath:kConfigFolderPath)
-        picker.allowedContentTypes=["yaml","yml"].compactMap { UTType(filenameExtension:$0) }
-        picker.prompt=tr("备份并覆盖同名文件","Back up & replace matching file")
-        picker.beginSheetModal(for:window){ result in
-            guard result == .OK,let url=picker.url,["yaml","yml"].contains(url.pathExtension.lowercased()) else{return}
-            do {self.upload(url.deletingPathExtension().lastPathComponent,try Data(contentsOf:url),false)}
-            catch {self.status(tr("读取文件失败","Cannot read file"))}
-        }
+        if confirm(){scan(manual:true)}
     }
-    func updated(name:String,data:Data){
-        DispatchQueue.main.async {if self.enabled {self.upload(name,data,true)}}
+    func updated(){
+        DispatchQueue.main.async {if self.enabled {self.scan()}}
     }
-    private func upload(_ name:String,_ data:Data,_ automatic:Bool){
-        guard let file=NutstoreClient.destination(name),!data.isEmpty else{status(tr("空文件或文件名无效","Empty file or invalid name"));return}
+    private func scan(manual:Bool=false){
         let account=user
-        status(tr("上传中…","Uploading…"))
+        guard !account.isEmpty,!running else{return}
+        running=true
+        let upload=manual || enabled
+        status(upload ? tr("扫描中…","Scanning…") : tr("正在验证…","Verifying…"))
         worker.async {
-            guard !account.isEmpty,self.user==account,(!automatic || self.enabled) else{return}
-            let code=self.secret(account).map{NutstoreClient().send(account,$0,file:file,data:data)} ?? 401
+            let client=NutstoreClient()
+            let password=self.secret(account) ?? ""
+            var code=password.isEmpty ? 401 : client.send(account,password)
+            var count=0
+            var readError=false
+            if code==1 && upload {
+                do {
+                    for url in try Self.files(in:URL(fileURLWithPath:kConfigFolderPath)){
+                        guard self.user==account,manual || self.enabled else{break}
+                        guard let file=NutstoreClient.destination(url.deletingPathExtension().lastPathComponent),
+                              let data=try? Data(contentsOf:url),!data.isEmpty else{readError=true;continue}
+                        let key="davHash."+Data(SHA256.hash(data:Data((account+"\n"+file.absoluteString).utf8))).base64EncodedString()
+                        let digest=Data(SHA256.hash(data:data))
+                        if !manual && self.prefs.data(forKey:key)==digest {continue}
+                        code=client.send(account,password,file:file,data:data)
+                        guard code==1 else{break}
+                        self.prefs.set(digest,forKey:key)
+                        count+=1
+                    }
+                } catch {readError=true}
+            }
+            let ok=code==1
+            let result = !ok ? self.error(code) : readError ? tr("部分文件读取失败","File read error") : upload ? tr("本次上传 ","Uploaded ")+String(count) : tr("已连接","Connected")
             DispatchQueue.main.async {
+                self.running=false
                 guard self.user==account else{return}
-                self.status(code==1 ? tr("已备份 · ","Backed up · ")+DateFormatter.localizedString(from:Date(),dateStyle:.none,timeStyle:.short) : self.error(code))
+                self.connected=ok
+                self.status(result+" · "+DateFormatter.localizedString(from:Date(),dateStyle:.none,timeStyle:.short))
             }
         }
     }

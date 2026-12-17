@@ -37,6 +37,8 @@ class SettingTabViewController: NSTabViewController, NibLoadable {
 }
 
 final class MaxPreferences: SettingsPane {
+    lazy var permission=NSButton(title:"",target:self,action:#selector(authorize))
+    @objc func authorize(){SystemProxyManager.shared.toggleSession();refresh()}
     let toggle = NSButton(title: tr("开启系统代理","Enable proxy"), target: nil, action: nil)
     let status = NSTextField(labelWithString: "")
     let theme = NSSegmentedControl(labels: [tr("跟随系统","System"), tr("浅色","Light"), tr("深色","Black")], trackingMode: .selectOne, target: nil, action: nil)
@@ -64,7 +66,7 @@ final class MaxPreferences: SettingsPane {
         mark.spacing=4
         status.font = .monospacedDigitSystemFont(ofSize:12,weight:.regular)
         status.textColor = .secondaryLabelColor
-        let header=section(tr("系统代理","System proxy"),"switch.2",[row([mark,NSView(),toggle])])
+        let header=section(tr("系统代理","System proxy"),"switch.2",[row([mark,NSView(),toggle]),setting(tr("本次运行授权","Session access"),permission)])
         let appearance=section(tr("界面","Interface"),"circle.lefthalf.filled",[
             setting(tr("语言","Language"),language),setting(tr("外观","Appearance"),theme)])
         func button(_ name:String,_ action:Selector)->NSButton { NSButton(title:name,target:self,action:action) }
@@ -74,12 +76,27 @@ final class MaxPreferences: SettingsPane {
             setting(tr("通过本地 Mihomo 检测网页响应","Check via local Mihomo"),button(tr("检测网站…","Test sites…"),#selector(checkSites(_:))))])
         let dav=WebDAVBackup.shared
         let statusLine=NSTextField(labelWithString:dav.summary)
+        statusLine.lineBreakMode = .byTruncatingTail
+        statusLine.setContentCompressionResistancePriority(.defaultLow,for:.horizontal)
         statusLine.font = .systemFont(ofSize:12)
         statusLine.textColor = .secondaryLabelColor
-        NotificationCenter.default.addObserver(forName:WebDAVBackup.changed,object:nil,queue:.main){ [weak statusLine] _ in statusLine?.stringValue=dav.summary }
+        let dot=label("●")
+        let modes=NSSegmentedControl(labels:[tr("手动","Manual"),tr("自动","Automatic")],trackingMode:.selectOne,target:dav,action:#selector(WebDAVBackup.mode(_:)))
         let setup=NSButton(title:tr("配置…","Configure…"),target:dav,action:#selector(WebDAVBackup.configure(_:)))
-        let upload=NSButton(title:tr("备份文件…","Back up file…"),target:dav,action:#selector(WebDAVBackup.choose(_:)))
-        let backup=section("WebDAV","icloud",[row([label(tr("坚果云","Nutstore")),NSView(),upload,setup]),statusLine])
+        let upload=NSButton(title:tr("立即备份…","Back up now…"),target:dav,action:#selector(WebDAVBackup.choose(_:)))
+        func sync(){
+            dot.textColor=dav.connected ? .systemBlue : .systemGray
+            dot.toolTip=dav.connected ? tr("最近连接成功","Last check succeeded") : tr("未连接","Disconnected")
+            statusLine.stringValue=dav.summary
+            modes.selectedSegment=dav.enabled ? 1 : 0
+            upload.isEnabled = !dav.running
+            setup.isEnabled = !dav.running
+            statusLine.toolTip=dav.summary
+            modes.isEnabled = dav.configured && !dav.running
+        }
+        sync()
+        NotificationCenter.default.addObserver(forName:WebDAVBackup.changed,object:nil,queue:.main){ _ in sync() }
+        let backup=section("WebDAV","icloud",[row([dot,label(tr("坚果云","Nutstore")),NSView(),modes,setup]),row([statusLine,NSView(),upload])])
         arrange([header,appearance,proxy,sites,backup])
         NotificationCenter.default.addObserver(self, selector:#selector(refresh), name:NSMenu.didEndTrackingNotification, object:nil)
         refresh()
@@ -103,6 +120,7 @@ final class MaxPreferences: SettingsPane {
     }
     @objc func refresh() {
         modeButton.title=ConfigManager.shared.currentConfig?.mode.name ?? tr("未连接","Offline")
+        permission.title=SystemProxyManager.shared.hasSession ? tr("恢复并撤销","Restore & revoke") : tr("授权…","Grant…")
         toggle.title = SystemProxyManager.shared.active ? tr("关闭系统代理","Disable proxy") : tr("开启系统代理","Enable proxy")
         status.stringValue = standaloneCoreAlive() == 1 ? "127.0.0.1:\(standaloneMixedPort())   ·   HTTP / SOCKS5" : tr("未启动，请检查配置","Offline. Check your profile.")
     }
