@@ -2,6 +2,11 @@
 
 ## 未发布
 
+## R15 · 2026-12-17
+
+- 使用独立临时 DerivedData 构建。移除旧 AppIcon.appiconset，仅通过 CFBundleIconName 引用 Assets.car 内的 AppIcon。
+- 签名前及挂载后检查静态图标残留、深浅图层及可见性。NSWorkspace 在深色环境下读取 R14 和 R15 均为深色，Spotlight 仍需在安装后确认。
+
 ## R14 · 2026-12-17
 
 - 快捷开关保留菜单，静默检查网络权限，缺少授权时提示前往设置。

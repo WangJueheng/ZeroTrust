@@ -42,13 +42,18 @@ for attempt in 1 2 3 4; do
 done
 # Keep the upstream target/module name for storyboard bindings, but use an isolated app identity.
 xcodebuild -workspace ClashX.xcworkspace -scheme ClashX -configuration Release \
-  -derivedDataPath "$ROOT/build/DerivedData" ARCHS="$ARCH" ONLY_ACTIVE_ARCH=YES \
+  -derivedDataPath "$WORK/DerivedData" ARCHS="$ARCH" ONLY_ACTIVE_ARCH=YES \
   CODE_SIGNING_ALLOWED=NO ENABLE_HARDENED_RUNTIME=NO \
   MACOSX_DEPLOYMENT_TARGET=13.0 build
-APP_SRC="$ROOT/build/DerivedData/Build/Products/Release/ClashX.app"
+APP_SRC="$WORK/DerivedData/Build/Products/Release/ClashX.app"
 [[ -d "$APP_SRC" ]] || { echo 'Expected AppKit build output missing.' >&2; exit 1; }
 APP="$WORK/ZeroTrust.app"
 ditto "$APP_SRC" "$APP"
+# Resolve the app icon exclusively from Assets.car. Keep generated compatibility
+# artwork outside the signed app to avoid a static light-only file override.
+plutil -remove CFBundleIconFile "$APP/Contents/Info.plist"
+mv "$APP/Contents/Resources/AppIcon.icns" "$WORK/AppIcon.icns"
+python3 ../scripts/check-icon.py "$APP"
 # No old privileged executable is distributed by this preview.
 rm -rf "$APP/Contents/Library/LaunchServices"
 install -m 755 "$WORK/mihomo" "$APP/Contents/MacOS/mihomo"
@@ -64,7 +69,7 @@ codesign --verify --deep --strict --verbose=2 "$APP"
 mkdir -p "$WORK/dmg"
 ditto "$APP" "$WORK/dmg/ZeroTrust.app"
 ln -s /Applications "$WORK/dmg/Applications"
-OUT="$ROOT/dist/ZeroTrust_20261217_R14_${ARCH}.dmg"
+OUT="$ROOT/dist/ZeroTrust_20261217_R15_${ARCH}.dmg"
 hdiutil create -volname ZeroTrust -srcfolder "$WORK/dmg" -format UDZO -ov "$OUT"
 hdiutil verify "$OUT"
 (cd dist && shasum -a 256 "$(basename "$OUT")") > "$OUT.sha256"
