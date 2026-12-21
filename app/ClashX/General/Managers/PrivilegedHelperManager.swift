@@ -43,8 +43,8 @@ class PrivilegedHelperManager {
                     let status = SMAppService.statusForLegacyPlist(at: url)
                     if status == .requiresApproval {
                         let alert = NSAlert()
-                        let notice = NSLocalizedString("ZeroTrust use a daemon helper to setup your system proxy. Please enable ZeroTrust in the Login Items under the Allow in the Background section and relaunch the app", comment: "")
-                        let addition = NSLocalizedString("If you can not find ZeroTrust in the settings, you can try reset daemon", comment: "")
+                        let notice = NSLocalizedString("NetTrust use a daemon helper to setup your system proxy. Please enable NetTrust in the Login Items under the Allow in the Background section and relaunch the app", comment: "")
+                        let addition = NSLocalizedString("If you can not find NetTrust in the settings, you can try reset daemon", comment: "")
                         alert.messageText = notice + "\n" + addition
                         alert.addButton(withTitle: NSLocalizedString("Open System Login Item Setting", comment: ""))
                         alert.addButton(withTitle: NSLocalizedString("Reset Daemon", comment: ""))
@@ -232,7 +232,7 @@ extension PrivilegedHelperManager {
 
     private func showInstallHelperAlert() -> Bool {
         let alert = NSAlert()
-        alert.messageText = NSLocalizedString("ZeroTrust needs to install/update a helper tool with administrator privileges, otherwise ZeroTrust won't be able to configure system proxy.", comment: "")
+        alert.messageText = NSLocalizedString("NetTrust needs to install/update a helper tool with administrator privileges, otherwise NetTrust won't be able to configure system proxy.", comment: "")
         alert.alertStyle = .warning
         if useLegacyInstall {
             alert.addButton(withTitle: NSLocalizedString("Legacy Install", comment: ""))

@@ -32,16 +32,16 @@
 "Cancel" = "Cancel";
 
 /* No comment provided by engineer. */
-"ZeroTrust fail to create ~/.config/clash folder. Please check privileges or manually create folder and restart ZeroTrust." = "ZeroTrust fail to create ~/.config/clash folder. Please check privileges or manually create folder and restart ZeroTrust.";
+"NetTrust fail to create ~/.config/clash folder. Please check privileges or manually create folder and restart NetTrust." = "NetTrust fail to create ~/.config/clash folder. Please check privileges or manually create folder and restart NetTrust.";
 
 /* No comment provided by engineer. */
-"ZeroTrust needs to install/update a helper tool with administrator privileges, otherwise ZeroTrust won't be able to configure system proxy." = "ZeroTrust needs to install/update a helper tool with administrator privileges, otherwise ZeroTrust won't be able to configure system proxy.";
+"NetTrust needs to install/update a helper tool with administrator privileges, otherwise NetTrust won't be able to configure system proxy." = "NetTrust needs to install/update a helper tool with administrator privileges, otherwise NetTrust won't be able to configure system proxy.";
 
 /* No comment provided by engineer. */
-"ZeroTrust Start Error!" = "ZeroTrust Start Error!";
+"NetTrust Start Error!" = "NetTrust Start Error!";
 
 /* No comment provided by engineer. */
-"ZeroTrust use a daemon helper to setup your system proxy. Please enable ZeroTrust in the Login Items under the Allow in the Background section and relaunch the app" = "ZeroTrust use a daemon helper to setup your system proxy. Please enable ZeroTrust in the Login Items under the Allow in the Background section and relaunch the app";
+"NetTrust use a daemon helper to setup your system proxy. Please enable NetTrust in the Login Items under the Allow in the Background section and relaunch the app" = "NetTrust use a daemon helper to setup your system proxy. Please enable NetTrust in the Login Items under the Allow in the Background section and relaunch the app";
 
 /* No comment provided by engineer. */
 "Click OK to quit the app and apply change." = "Click OK to quit the app and apply change.";
@@ -128,7 +128,7 @@
 "iCloud not available" = "iCloud not available";
 
 /* No comment provided by engineer. */
-"If you can not find ZeroTrust in the settings, you can try reset daemon" = "If you can not find ZeroTrust in the settings, you can try reset daemon";
+"If you can not find NetTrust in the settings, you can try reset daemon" = "If you can not find NetTrust in the settings, you can try reset daemon";
 
 /* No comment provided by engineer. */
 "Install" = "Install";
@@ -146,7 +146,7 @@
 "Local Clients" = "Local Clients";
 
 /* No comment provided by engineer. */
-"Need to Restart the ZeroTrust to Take effect, Please start clashX manually" = "Need to Restart the ZeroTrust to Take effect, Please start clashX manually";
+"Need to Restart the NetTrust to Take effect, Please start clashX manually" = "Need to Restart the NetTrust to Take effect, Please start clashX manually";
 
 /* No comment provided by engineer. */
 "Never" = "Never";
@@ -173,10 +173,10 @@
 "Open System Login Item Setting" = "Open System Login Item Setting";
 
 /* No comment provided by engineer. */
-"Please enable the location service for ZeroTrust to detect your current WiFi network's SSID name and provide the auto-suspend services." = "Please enable the location service for ZeroTrust to detect your current WiFi network's SSID name and provide the auto-suspend services.";
+"Please enable the location service for NetTrust to detect your current WiFi network's SSID name and provide the auto-suspend services." = "Please enable the location service for NetTrust to detect your current WiFi network's SSID name and provide the auto-suspend services.";
 
 /* No comment provided by engineer. */
-"Ports Open Fail, Please try to restart ZeroTrust" = "Ports Open Fail, Please try to restart ZeroTrust";
+"Ports Open Fail, Please try to restart NetTrust" = "Ports Open Fail, Please try to restart NetTrust";
 
 /* No comment provided by engineer. */
 "Prelease" = "Prelease";
@@ -185,13 +185,13 @@
 "Proxy Mode" = "Proxy Mode";
 
 /* No comment provided by engineer. */
-"Proxy settings are changed by another process. ZeroTrust is no longer the default system proxy." = "Proxy settings are changed by another process. ZeroTrust is no longer the default system proxy.";
+"Proxy settings are changed by another process. NetTrust is no longer the default system proxy." = "Proxy settings are changed by another process. NetTrust is no longer the default system proxy.";
 
 /* No comment provided by engineer. */
 "Quit" = "Quit";
 
 /* No comment provided by engineer. */
-"Quit ZeroTrust?" = "Quit ZeroTrust?";
+"Quit NetTrust?" = "Quit NetTrust?";
 
 /* No comment provided by engineer. */
 "Recent Connections" = "Recent Connections";
@@ -275,7 +275,7 @@
 "The status icon is coverd or hide by other app." = "The status icon is coverd or hide by other app.";
 
 /* No comment provided by engineer. */
-"This version of ZeroTrust contains a break change due to clash core 1.0 released. Check if your config is not working properly." = "This version of ZeroTrust contains a break change due to clash core 1.0 released. Check if your config is not working properly.";
+"This version of NetTrust contains a break change due to clash core 1.0 released. Check if your config is not working properly." = "This version of NetTrust contains a break change due to clash core 1.0 released. Check if your config is not working properly.";
 
 /* No comment provided by engineer. */
 "total: %d, success: %d" = "total: %d, success: %d";

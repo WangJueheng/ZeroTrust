@@ -21,16 +21,22 @@ enum StatusItemTool {
         NSApp.dockTile.contentView=view
         NSApp.dockTile.display()
     }
-    static func cloud(_ enabled:Bool)->NSImage {
+    static func cloud(_ enabled:Bool, connecting:Bool=false)->NSImage {
         let image=NSImage(size:NSSize(width:20,height:18),flipped:false){ _ in
             NSColor.black.setFill()
             let path=NSBezierPath()
-            path.move(to:NSPoint(x:5,y:2.5))
-            path.curve(to:NSPoint(x:4.6,y:13),controlPoint1:NSPoint(x:-1.6,y:2.5),controlPoint2:NSPoint(x:-1.4,y:12.5))
-            path.curve(to:NSPoint(x:16.7,y:11.7),controlPoint1:NSPoint(x:8,y:17.6),controlPoint2:NSPoint(x:14.8,y:16.5))
-            path.curve(to:NSPoint(x:15.5,y:2.5),controlPoint1:NSPoint(x:22,y:9.8),controlPoint2:NSPoint(x:20,y:2.5))
+            path.move(to:NSPoint(x:4.875,y:3.475))
+            path.curve(to:NSPoint(x:1.375,y:6.725),controlPoint1:NSPoint(x:2.750,y:3.475),controlPoint2:NSPoint(x:1.375,y:4.875))
+            path.curve(to:NSPoint(x:4.475,y:10.150),controlPoint1:NSPoint(x:1.375,y:8.600),controlPoint2:NSPoint(x:2.725,y:9.925))
+            path.curve(to:NSPoint(x:9.575,y:14.525),controlPoint1:NSPoint(x:4.900,y:12.700),controlPoint2:NSPoint(x:7.050,y:14.525))
+            path.curve(to:NSPoint(x:14.800,y:10.300),controlPoint1:NSPoint(x:12.225,y:14.525),controlPoint2:NSPoint(x:14.350,y:12.625))
+            path.curve(to:NSPoint(x:18.525,y:6.750),controlPoint1:NSPoint(x:16.925,y:10.150),controlPoint2:NSPoint(x:18.525,y:8.725))
+            path.curve(to:NSPoint(x:15.025,y:3.475),controlPoint1:NSPoint(x:18.525,y:4.875),controlPoint2:NSPoint(x:17.075,y:3.475))
             path.close()
-            path.fill()
+            NSColor.black.setStroke()
+            path.lineWidth=1.9
+            path.lineJoinStyle = .round
+            path.stroke()
             func line(_ a:NSPoint,_ b:NSPoint,_ width:CGFloat,_ clear:Bool){
                 NSGraphicsContext.saveGraphicsState()
                 let ctx=NSGraphicsContext.current!.cgContext
@@ -42,7 +48,11 @@ enum StatusItemTool {
                 ctx.strokePath()
                 NSGraphicsContext.restoreGraphicsState()
             }
-            if !enabled {
+            if connecting {
+                for x in [7,10,13] {
+                    NSBezierPath(ovalIn:NSRect(x:CGFloat(x)-0.8,y:7,width:1.6,height:1.6)).fill()
+                }
+            } else if !enabled {
                 let a=NSPoint(x:2,y:16),b=NSPoint(x:18,y:1.7)
                 line(a,b,4,true);line(a,b,1.6,false)
             }

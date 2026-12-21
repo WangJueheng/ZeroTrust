@@ -64,6 +64,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                              andEventID: AEEventID(kAEGetURL))
     }
 
+    // The R15 client and NetTrust share a single Mihomo runtime.
+    private func coreInUse() -> Bool {
+        let fd = open(kConfigFolderPath + ".core/instance.lock", O_RDWR | O_CLOEXEC)
+        guard fd >= 0 else { return false }
+        defer { close(fd) }
+        if flock(fd, LOCK_EX | LOCK_NB) == 0 {
+            flock(fd, LOCK_UN)
+            return false
+        }
+        return errno == EWOULDBLOCK
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         if CommandLine.arguments.contains("--verify-settings") {
             guard kConfigFolderPath.hasSuffix("/.config/zerotrust/"),Bundle.main.bundleIdentifier=="org.zerotrust.client",
@@ -74,6 +86,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             bindNodes(sample)
             refreshHeader()
             guard profileItem.submenu === sample, sample.title=="GFW" else {exit(10)}
+            let fixture = #"{"proxies":{"Shadowsocks":{"name":"Shadowsocks","type":"Selector","all":["Auto","Test"],"now":"Test","history":[]},"Auto":{"name":"Auto","type":"URLTest","history":[]},"Test":{"name":"Test","type":"Shadowsocks","history":[]}}}"#
+            let response = ClashProxyResp(Data(fixture.utf8))
+            for _ in 0..<2 {
+                MenuItemFactory.refreshMenuItems(mergedData:response)
+                refreshHeader()
+                guard let nodes=profileItem.submenu, nodes !== statusMenu, nodes.title=="Shadowsocks",
+                      nodes.items.compactMap({$0 as? ProxyMenuItem}).map({$0.title}) == ["Auto","Test"] else {exit(12)}
+            }
+            print("Direct selector refresh OK, runtime lock busy:",coreInUse())
             let tabs = SettingTabViewController.createFromNib(in:.main)
             _ = tabs.view
             let labels=tabs.tabViewItems.map { $0.label }
@@ -110,7 +131,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             let about = AboutViewController.createFromNib(in:.main)
             about.view.layoutSubtreeIfNeeded()
             print(AppIdentity.title,about.view.fittingSize)
-            guard AppIdentity.title == "ZeroTrust v1.19.35", about.view.subviews.count == 1,
+            guard AppIdentity.title == "NetTrust v1.19.35", about.view.subviews.count == 1,
                   GeneralSettingViewController.parse("  demo,office\n demo,office\nHome ", wifi:true)==["demo,office","Home"],
                   GeneralSettingViewController.parse(" localhost, *.local\nlocalhost",wifi:false)==["localhost","*.local"] else {exit(5)}
             let panel = NSWindow(contentRect:NSRect(origin:.zero,size:about.preferredContentSize),styleMask:[.titled],backing:.buffered,defer:false)
@@ -144,6 +165,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
             exit(labels == [tr("通用","General"),tr("设置","Settings"),tr("网络","Network"),tr("关于","About")] ? 0 : 2)
+        }
+        if coreInUse() {
+            let alert = NSAlert()
+            alert.messageText = tr("已有客户端正在运行","Another client is running")
+            alert.informativeText = tr("请先从菜单栏退出 ZeroTrust 或另一个 NetTrust，再打开 NetTrust。现有连接和配置将保持不变。","Quit ZeroTrust or the other NetTrust from the menu bar before opening NetTrust. Your current connection and profile are unchanged.")
+            NSApp.activate(ignoringOtherApps:true)
+            alert.runModal()
+            // No session was started. Never restore the active client's proxy.
+            exit(0)
         }
         Logger.log("applicationDidFinishLaunching")
         Logger.log("Appversion: \(AppVersionUtil.currentVersion) \(AppVersionUtil.currentBuild)")
@@ -228,7 +258,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         Logger.log("initClashCore finish")
         setupData()
         proxySettingMenuItem.target = self
-        proxySettingMenuItem.action = #selector(actionSetSystemProxy(_:))
+        proxySettingMenuItem.action = #selector(toggleQuickProxy)
         runAfterConfigReload = { [weak self] in
             if !Settings.builtInApiMode {
                 self?.selectAllowLanWithMenory()
@@ -519,7 +549,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         quickMenu.delegate = self
         quickMenu.appearance = statusMenu.appearance
         let header = NSView(frame:NSRect(x:0,y:0,width:264,height:51))
-        let name = NSTextField(labelWithString:"ZeroTrust")
+        let name = NSTextField(labelWithString:"NetTrust")
         name.font = .menuFont(ofSize:0)
         name.frame = NSRect(x:15,y:25,width:170,height:18)
         quickState.font = .systemFont(ofSize:11.5)
@@ -892,7 +922,7 @@ extension AppDelegate {
             w.contentMinSize = NSSize(width:600,height:514)
             if !w.styleMask.contains(.fullScreen) { w.setContentSize(NSSize(width:600,height:514)) }
         }
-        controller.window?.title = tr("ZeroTrust · 设置","ZeroTrust · Settings")
+        controller.window?.title = tr("NetTrust · 设置","NetTrust · Settings")
     }
 }
 

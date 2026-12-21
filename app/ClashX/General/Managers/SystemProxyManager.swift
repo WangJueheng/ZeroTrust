@@ -30,38 +30,47 @@ final class SystemProxyManager {
         return false
     }
 
-    private func lockSession() -> SCPreferences? {
-        guard networkRight(interactive:session == nil) else {session=nil;return nil}
-        guard let auth, let prefs=session ?? SCPreferencesCreateWithAuthorization(nil,"ZeroTrust" as CFString,nil,auth) else {return nil}
+    private func lockSession(interactive:Bool=false) -> SCPreferences? {
+        guard networkRight(interactive:interactive) else {session=nil;return nil}
+        guard let auth, let prefs=session ?? SCPreferencesCreateWithAuthorization(nil,"NetTrust" as CFString,nil,auth) else {return nil}
         SCPreferencesSynchronize(prefs)
         guard SCPreferencesLock(prefs,false) else {return nil}
         session=prefs
         return prefs
     }
 
-    func toggleSession() {
+    func toggleSession(completion:@escaping ()->Void) {
         guard !busy else{return}
         if hasSession {
+            defer {completion()}
             guard restore() else{return}
             session=nil
             if let auth {AuthorizationFree(auth,.destroyRights)}
             auth=nil
         } else {
             busy=true
-            defer {busy=false}
-            guard let prefs=lockSession() else {
-                NSAlert.alert(with:tr("未取得网络设置权限","Network authorization unavailable"))
-                return
+            // Keep the pending AuthorizationRef isolated until the dialog returns.
+            DispatchQueue.global(qos:.userInitiated).async {
+                let pending=SystemProxyManager()
+                if let prefs=pending.lockSession(interactive:true) {
+                    SCPreferencesUnlock(prefs)
+                }
+                DispatchQueue.main.async {
+                    if let old=self.auth { AuthorizationFree(old,[]) }
+                    self.auth=pending.auth
+                    self.session=pending.session
+                    self.busy=false
+                    completion()
+                }
             }
-            SCPreferencesUnlock(prefs)
         }
     }
-    private var busy = false
+    private(set) var busy = false
     var menuFailure: ((String)->Void)?
     var active: Bool { defaults.dictionary(forKey: key) != nil }
 
     private func primary() -> String? {
-        guard let store = SCDynamicStoreCreate(nil, "ZeroTrust" as CFString, nil, nil) else { return nil }
+        guard let store = SCDynamicStoreCreate(nil, "NetTrust" as CFString, nil, nil) else { return nil }
         for entity in [kSCEntNetIPv4, kSCEntNetIPv6] {
             let path = SCDynamicStoreKeyCreateNetworkGlobalEntity(nil, kSCDynamicStoreDomainState, entity)
             if let info = SCDynamicStoreCopyValue(store, path) as? [String:Any],
@@ -100,7 +109,7 @@ final class SystemProxyManager {
         }
         let saved = defaults.dictionary(forKey: key)
         guard let id = saved?["service"] as? String ?? primary() else { return fail(tr("未找到活动网络，请检查 Wi-Fi 或以太网连接。","No active network service.")) }
-        guard let prefs=lockSession() else { return fail(tr("未获得网络设置权限，或其他程序正在修改网络。请重试。","Network settings unavailable. Check authorization and retry.")) }
+        guard let prefs=lockSession() else { return fail(tr("未获得网络设置权限，或其他程序正在修改网络。请重试。","Network settings unavailable. Grant access in Settings and retry.")) }
         defer { SCPreferencesUnlock(prefs) }
         guard let service = SCNetworkServiceCopy(prefs, id as CFString),
               let proto = SCNetworkServiceCopyProtocol(service, kSCNetworkProtocolTypeProxies) else { return fail(tr("该网络服务没有可用的代理设置。","Proxy settings unavailable on this service.")) }

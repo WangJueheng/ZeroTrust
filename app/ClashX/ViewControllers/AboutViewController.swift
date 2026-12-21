@@ -5,7 +5,7 @@ enum AppIdentity {
         let active = standaloneCoreVersion()?.toString() ?? ""
         let bundled = (Bundle.main.object(forInfoDictionaryKey: "coreVersion") as? String)?.split(separator: " ").first.map(String.init) ?? ""
         let version = active.isEmpty ? bundled : active
-        return "ZeroTrust " + (version.hasPrefix("v") ? version : "v" + version)
+        return "NetTrust " + (version.hasPrefix("v") ? version : "v" + version)
     }
 }
 
@@ -31,21 +31,7 @@ final class AboutIcon: NSView {
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
         NSGraphicsContext.current?.imageInterpolation = .high
-        var target = bounds
-        if darkMode {
-            // Clip the rectangular screenshot margins to the supplied icon contour.
-            target = bounds.insetBy(dx:bounds.width * 0.033,dy:bounds.height * 0.033)
-            let path = NSBezierPath()
-            for i in 0...160 {
-                let angle = CGFloat(i) * .pi / 80
-                func axis(_ x: CGFloat) -> CGFloat { copysign(pow(abs(x), 0.40), x) }
-                let point = NSPoint(x: bounds.midX + bounds.width * 0.4 * axis(cos(angle)),
-                                    y: bounds.midY + bounds.height * 0.4 * axis(sin(angle)))
-                if i == 0 { path.move(to:point) } else { path.line(to:point) }
-            }
-            path.close()
-            path.addClip()
-        }
+        let target = bounds.insetBy(dx:size*0.07,dy:size*0.07)
         image.draw(in:target,from:.zero,operation:.sourceOver,fraction:1)
         return true
         }
@@ -60,7 +46,7 @@ final class AboutViewController: NSViewController, NibLoadable {
         heading.stringValue = AppIdentity.title
         heading.font = .systemFont(ofSize: 16, weight: .semibold)
         let icon = AboutIcon()
-        icon.setAccessibilityLabel("ZeroTrust")
+        icon.setAccessibilityLabel("NetTrust")
         let subtitle = NSTextField(labelWithString:"Apple Silicon · Personal")
         subtitle.font = .systemFont(ofSize:12,weight:.regular)
         subtitle.textColor = .secondaryLabelColor

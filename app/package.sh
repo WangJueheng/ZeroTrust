@@ -47,7 +47,7 @@ xcodebuild -workspace ClashX.xcworkspace -scheme ClashX -configuration Release \
   MACOSX_DEPLOYMENT_TARGET=13.0 build
 APP_SRC="$WORK/DerivedData/Build/Products/Release/ClashX.app"
 [[ -d "$APP_SRC" ]] || { echo 'Expected AppKit build output missing.' >&2; exit 1; }
-APP="$WORK/ZeroTrust.app"
+APP="$WORK/NetTrust.app"
 ditto "$APP_SRC" "$APP"
 # Resolve the app icon exclusively from Assets.car. Keep generated compatibility
 # artwork outside the signed app to avoid a static light-only file override.
@@ -59,18 +59,18 @@ rm -rf "$APP/Contents/Library/LaunchServices"
 install -m 755 "$WORK/mihomo" "$APP/Contents/MacOS/mihomo"
 install -m 644 build/verge-mihomo "$APP/Contents/Resources/tun-core.bin"
 install -m 644 tun.sh "$APP/Contents/Resources/tun.sh"
-mkdir -p "$APP/Contents/Resources/ZeroTrust-Licenses"
-cp ../LICENSE "$APP/Contents/Resources/ZeroTrust-Licenses/ClashX-AGPL-3.0.txt"
-cp ../docs/THIRD_PARTY.md "$APP/Contents/Resources/ZeroTrust-Licenses/"
+mkdir -p "$APP/Contents/Resources/NetTrust-Licenses"
+cp ../LICENSE "$APP/Contents/Resources/NetTrust-Licenses/ClashX-AGPL-3.0.txt"
+cp ../docs/THIRD_PARTY.md "$APP/Contents/Resources/NetTrust-Licenses/"
 # Developer-only ad-hoc signing. No Developer ID or notarization claimed.
 codesign --force --sign - "$APP/Contents/MacOS/mihomo"
 codesign --force --deep --sign - "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP"
 mkdir -p "$WORK/dmg"
-ditto "$APP" "$WORK/dmg/ZeroTrust.app"
+ditto "$APP" "$WORK/dmg/NetTrust.app"
 ln -s /Applications "$WORK/dmg/Applications"
-OUT="$ROOT/dist/ZeroTrust_20261217_R15_${ARCH}.dmg"
-hdiutil create -volname ZeroTrust -srcfolder "$WORK/dmg" -format UDZO -ov "$OUT"
+OUT="$ROOT/dist/NetTrust_20261220_R17_${ARCH}.dmg"
+hdiutil create -volname NetTrust -srcfolder "$WORK/dmg" -format UDZO -ov "$OUT"
 hdiutil verify "$OUT"
 (cd dist && shasum -a 256 "$(basename "$OUT")") > "$OUT.sha256"
 printf '\nDeveloper preview DMG: %s\n' "$OUT"

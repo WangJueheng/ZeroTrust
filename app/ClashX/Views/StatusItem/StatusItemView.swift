@@ -46,10 +46,6 @@ class StatusItemView: NSView, StatusItemViewProtocol {
     }
 
     func setupView() {
-        // Replace NSTextField with custom draw-based view to avoid
-        // macOS 26+ status bar NSTextField infinite redraw loop (high CPU bug).
-        // SpeedTextView automatically falls back to NSTextField on macOS < 26,
-        // so this is safe for all supported OS versions including macOS 10.15.
         speedTextView = SpeedTextView()
         speedTextView.translatesAutoresizingMaskIntoConstraints = false
         speedContainerView.subviews.forEach { $0.removeFromSuperview() }
@@ -71,6 +67,11 @@ class StatusItemView: NSView, StatusItemViewProtocol {
 
     func updateViewStatus(enableProxy: Bool) {
         imageView.contentTintColor=nil
+        if Tunnel.shared.busy && !Tunnel.shared.running && Tunnel.shared.flag != nil {
+            imageView.image=StatusItemTool.cloud(enableProxy,connecting:true)
+            imageView.setAccessibilityLabel(tr("TUN 正在连接","Connecting TUN"))
+            return
+        }
         imageView.image=StatusItemTool.cloud(enableProxy)
         imageView.setAccessibilityLabel(enableProxy ? tr("系统代理已开启","System proxy on") : tr("系统代理已关闭","System proxy off"))
     }

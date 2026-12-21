@@ -27,7 +27,7 @@ final class AutoUpgardeManager: NSObject {
                 if s=="pending" || s=="current" { self.prefs.set(Date().timeIntervalSince1970,forKey:"vergeLast") }
                 let msg=s=="pending" ? tr("新内核已校验，重启应用后生效。","Core verified. Restart the app to activate it.") : s=="current" ? tr("已是最新稳定内核。","The stable core is up to date.") : s
                 if manual { NSAlert.alert(with:msg) }
-                else if s=="pending" { NSUserNotificationCenter.default.post(title:"ZeroTrust",info:msg) }
+                else if s=="pending" { NSUserNotificationCenter.default.post(title:"NetTrust",info:msg) }
             }
         }
     }

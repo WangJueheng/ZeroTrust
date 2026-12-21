@@ -134,7 +134,7 @@ extension NSUserNotificationCenter {
 
     func postProxyChangeByOtherAppNotice() {
         post(title: NSLocalizedString("System Proxy Changed", comment: ""),
-             info: NSLocalizedString("Proxy settings are changed by another process. ZeroTrust is no longer the default system proxy.", comment: ""), notiOnly: true)
+             info: NSLocalizedString("Proxy settings are changed by another process. NetTrust is no longer the default system proxy.", comment: ""), notiOnly: true)
     }
 }
 

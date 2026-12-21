@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>ZeroTrust uses location info to detect your current WiFi network SSID name and provide the auto suspend services.</string>
+	<string>NetTrust uses location info to detect your current WiFi network SSID name and provide the auto suspend services.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>ZeroTrust uses location info to detect your current WiFi network SSID name and provide the auto suspend services.</string>
+	<string>NetTrust uses location info to detect your current WiFi network SSID name and provide the auto suspend services.</string>
 	<key>BETA</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -33,7 +33,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>ZeroTrust</string>
+	<string>NetTrust</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -79,7 +79,7 @@
 	<key>OSAScriptingDefinition</key>
 	<string>ProxySetting.sdef</string>
 	<key>CFBundleDisplayName</key>
-	<string>ZeroTrust</string>
+	<string>NetTrust</string>
 	<key>coreVersion</key>
 	<string>v1.19.35 (bundled)</string>
 </dict>

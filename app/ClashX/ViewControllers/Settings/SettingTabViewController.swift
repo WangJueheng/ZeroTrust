@@ -38,7 +38,8 @@ class SettingTabViewController: NSTabViewController, NibLoadable {
 
 final class MaxPreferences: SettingsPane {
     lazy var permission=NSButton(title:"",target:self,action:#selector(authorize))
-    @objc func authorize(){SystemProxyManager.shared.toggleSession();refresh()}
+    @objc func authorize(){SystemProxyManager.shared.toggleSession { [weak self] in self?.refresh() }
+        refresh()}
     let toggle = NSButton(title: tr("开启系统代理","Enable proxy"), target: nil, action: nil)
     let status = NSTextField(labelWithString: "")
     let theme = NSSegmentedControl(labels: [tr("跟随系统","System"), tr("浅色","Light"), tr("深色","Black")], trackingMode: .selectOne, target: nil, action: nil)
@@ -67,8 +68,13 @@ final class MaxPreferences: SettingsPane {
         status.font = .monospacedDigitSystemFont(ofSize:12,weight:.regular)
         status.textColor = .secondaryLabelColor
         let header=section(tr("系统代理","System proxy"),"switch.2",[row([mark,NSView(),toggle]),setting(tr("本次运行授权","Session access"),permission)])
+        let layout=NSPopUpButton()
+        layout.addItems(withTitles:[tr("上下排列","Stacked"),tr("左右并排","Side by side")])
+        layout.selectItem(at:UserDefaults.standard.bool(forKey:"netSpeedHorizontal") ? 1:0)
+        layout.target=self
+        layout.action=#selector(speedLayout(_:))
         let appearance=section(tr("界面","Interface"),"circle.lefthalf.filled",[
-            setting(tr("语言","Language"),language),setting(tr("外观","Appearance"),theme)])
+            setting(tr("语言","Language"),language),setting(tr("外观","Appearance"),theme),setting(tr("网速排列","Speed layout"),layout)])
         func button(_ name:String,_ action:Selector)->NSButton { NSButton(title:name,target:self,action:action) }
         let proxy=section(tr("路由","Routing"),"network",[
             setting(tr("代理模式","Proxy mode"),modeButton),setting(tr("终端","Terminal"),button(tr("复制终端命令","Copy shell command"),#selector(copyShell))),setting(tr("节点延迟","Node latency"),button(tr("测速","Benchmark"),#selector(benchmark)))])
@@ -121,9 +127,18 @@ final class MaxPreferences: SettingsPane {
     }
     @objc func refresh() {
         modeButton.title=ConfigManager.shared.currentConfig?.mode.name ?? tr("未连接","Offline")
-        permission.title=SystemProxyManager.shared.hasSession ? tr("恢复并撤销","Restore & revoke") : tr("授权…","Grant…")
+        let proxy=SystemProxyManager.shared
+        permission.isEnabled = !proxy.busy
+        toggle.isEnabled = !proxy.busy && proxy.hasSession
+        permission.title=proxy.busy ? tr("授权中…","Authorizing…") : SystemProxyManager.shared.hasSession ? tr("恢复并撤销","Restore & revoke") : tr("授权…","Grant…")
         toggle.title = SystemProxyManager.shared.active ? tr("关闭系统代理","Disable proxy") : tr("开启系统代理","Enable proxy")
         status.stringValue = standaloneCoreAlive() == 1 ? "127.0.0.1:\(standaloneMixedPort())   ·   HTTP / SOCKS5" : tr("未启动，请检查配置","Offline. Check your profile.")
+    }
+    @objc func speedLayout(_ sender:NSPopUpButton) {
+        UserDefaults.standard.set(sender.indexOfSelectedItem==1,forKey:"netSpeedHorizontal")
+        if let view=AppDelegate.shared.statusItemView as? StatusItemView, !view.speedContainerView.isHidden {
+            view.showSpeedContainer(show:true)
+        }
     }
     @objc func change() { AppDelegate.shared.actionSetSystemProxy(nil); refresh() }
     @objc func switchLanguage(_ sender:NSSegmentedControl) {
@@ -161,6 +176,7 @@ final class Tunnel {
             try? FileManager.default.removeItem(at:file)
             NSAlert.alert(with:tr("无法绑定出口网卡。","Could not bind the outbound interface."));return
         }
+        let existing=tunnelNames()
         flag=file;busy=true;onChange?()
         func quote(_ s:String)->String { "'"+s.replacingOccurrences(of:"'",with:"'\\''")+"'" }
         let args=[String(standaloneMixedPort()),stack,String(getpid()),file.path,dir.appendingPathComponent("tun-core.bin").path]
@@ -172,23 +188,60 @@ final class Tunnel {
         do { try proc.run() } catch { finished();return }
         Timer.scheduledTimer(withTimeInterval:1,repeats:true){ timer in
             guard self.flag==file else {timer.invalidate();return}
-            if NetworkChangeNotifier.getPrimaryInterface()?.hasPrefix("utun")==true || self.hasTunnel(){
-                self.running=true; self.onChange?();timer.invalidate()
+            let added=self.tunnelNames().subtracting(existing)
+            guard !added.isEmpty else {return}
+            timer.invalidate()
+            DispatchQueue.global(qos:.utility).async {
+                // Read the routing table only. These lookups send no test packets.
+                for _ in 0..<6 {
+                    guard FileManager.default.fileExists(atPath:file.path) else {return}
+                    if let name=Self.route("1.1.1.1"), added.contains(name), Self.route("208.67.222.222")==name {
+                        DispatchQueue.main.async {
+                            guard self.flag==file else {return}
+                            self.running=true
+                            self.onChange?()
+                        }
+                        return
+                    }
+                    Thread.sleep(forTimeInterval:0.5)
+                }
+                DispatchQueue.main.async {
+                    guard self.flag==file else {return}
+                    self.stop()
+                    NSAlert.alert(with:tr("未确认 IPv4 路由已进入新隧道，已请求停止 TUN。","Could not verify IPv4 routes. Stopping TUN."))
+                }
             }
         }
     }
-    private func hasTunnel()->Bool{
+    private static func route(_ ip:String)->String? {
+        let task=Process()
+        let pipe=Pipe()
+        task.executableURL=URL(fileURLWithPath:"/sbin/route")
+        task.arguments=["-n","get",ip]
+        task.standardOutput=pipe
+        do {try task.run()} catch {return nil}
+        let output=String(decoding:pipe.fileHandleForReading.readDataToEndOfFile(),as:UTF8.self)
+        task.waitUntilExit()
+        guard task.terminationStatus==0 else {return nil}
+        for line in output.split(separator:"\n") {
+            let parts=line.split(whereSeparator:{$0.isWhitespace})
+            if parts.count==2 && parts[0]=="interface:" {return String(parts[1])}
+        }
+        return nil
+    }
+    private func tunnelNames()->Set<String>{
+        var names=Set<String>()
         var addr:UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&addr)==0, let first=addr else{return false}
+        guard getifaddrs(&addr)==0, let first=addr else{return []}
         defer{freeifaddrs(first)}
         var ptr:UnsafeMutablePointer<ifaddrs>?=first
         while let cur=ptr {
             defer{ptr=cur.pointee.ifa_next}
             guard String(cString:cur.pointee.ifa_name).hasPrefix("utun"), let sa=cur.pointee.ifa_addr, sa.pointee.sa_family==AF_INET else{continue}
             let ip=UnsafeRawPointer(sa).assumingMemoryBound(to:sockaddr_in.self).pointee.sin_addr
-            if String(cString:inet_ntoa(ip)).hasPrefix("198.18.") {return true}
+            if String(cString:inet_ntoa(ip)).hasPrefix("198.18.") { names.insert(String(cString:cur.pointee.ifa_name)) }
         }
-        return false
+        return names
     }
     private func finished(){
         let failed=flag != nil
@@ -250,7 +303,10 @@ final class NetworkPreferences:SettingsPane {
             entry(tr("配置","Configs"),configs),entry(tr("订阅","Subscriptions"),subscriptions),
             entry(tr("连接详情","Connections"),details),entry(tr("工具","Tools"),tools)])
         arrange([dns,tun,management])
-        Tunnel.shared.onChange={ [weak self] in self?.refresh() }
+        Tunnel.shared.onChange={ [weak self] in
+            self?.refresh()
+            AppDelegate.shared.statusItemView?.updateViewStatus(enableProxy:SystemProxyManager.shared.active)
+        }
         refresh()
     }
     private var managementButtons=[NSButton]()
@@ -379,9 +435,9 @@ final class InfoPane: SettingsPane {
         let logo=AboutIcon()
         logo.widthAnchor.constraint(equalToConstant:108).isActive=true
         logo.heightAnchor.constraint(equalToConstant:108).isActive=true
-        let title=label(tr("ZeroTrust · macOS 版","ZeroTrust for macOS"))
+        let title=label(tr("NetTrust · macOS 版","NetTrust for macOS"))
         title.font = .systemFont(ofSize:14,weight:.medium)
-        let version=AppIdentity.title.replacingOccurrences(of:"ZeroTrust ",with:"Mihomo ")
+        let version=AppIdentity.title.replacingOccurrences(of:"NetTrust ",with:"Mihomo ")
         let text=NSStackView(views:[title,label(version,muted:true),label(tr("苹果芯片 · 个人版","Apple Silicon · Personal"),muted:true)])
         text.orientation = .vertical
         text.alignment = .leading

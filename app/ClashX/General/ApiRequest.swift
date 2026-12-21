@@ -98,7 +98,7 @@ class ApiRequest {
 
         let data = clashGetConfigs()?.toString().data(using: .utf8) ?? Data()
         guard let config = ClashConfig.fromData(data) else {
-            NSUserNotificationCenter.default.post(title: "Error", info: "Get clash config failed. Try Fix your config file then reload config or restart ZeroTrust.")
+            NSUserNotificationCenter.default.post(title: "Error", info: "Get clash config failed. Try Fix your config file then reload config or restart NetTrust.")
             (NSApplication.shared.delegate as? AppDelegate)?.startProxy()
             return
         }
@@ -112,7 +112,7 @@ class ApiRequest {
     }
 
     static func requestConfigUpdate(configPath: String, callback: @escaping ((ErrorString?) -> Void)) {
-        let placeHolderErrorDesp = "Error occoured, Please try to fix it by restarting ZeroTrust. "
+        let placeHolderErrorDesp = "Error occoured, Please try to fix it by restarting NetTrust. "
 
         // DEV MODE: Use API
         if ConfigManager.shared.overrideApiURL != nil {

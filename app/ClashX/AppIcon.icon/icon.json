@@ -20,7 +20,7 @@
           "image-name": "AboutLight.png",
           "glass": false,
           "position": {
-            "scale": 1.25,
+            "scale": 1.08,
             "translation-in-points": [
               0,
               0
@@ -41,7 +41,7 @@
           "image-name": "AboutDark.png",
           "glass": false,
           "position": {
-            "scale": 1.18,
+            "scale": 1.08,
             "translation-in-points": [
               0,
               0

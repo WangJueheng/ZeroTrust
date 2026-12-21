@@ -370,7 +370,7 @@ func standaloneStart(lan, ipv6 bool, override uint32, controller string) (string
 	}
 	if e = syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); e != nil {
 		lock.Close()
-		return "", fmt.Errorf("another ZeroTrust instance is running")
+		return "", fmt.Errorf("another NetTrust instance is running")
 	}
 	engine.lock = lock
 	started := false

@@ -32,16 +32,16 @@
 "Cancel" = "取消";
 
 /* No comment provided by engineer. */
-"ZeroTrust fail to create ~/.config/clash folder. Please check privileges or manually create folder and restart ZeroTrust." = "ZeroTrust 創建 ~/.config/clash 文件夾失敗，請檢查權限設定或者手動創建文件夾後重啟 ZeroTrust";
+"NetTrust fail to create ~/.config/clash folder. Please check privileges or manually create folder and restart NetTrust." = "NetTrust 創建 ~/.config/clash 文件夾失敗，請檢查權限設定或者手動創建文件夾後重啟 NetTrust";
 
 /* No comment provided by engineer. */
-"ZeroTrust needs to install/update a helper tool with administrator privileges, otherwise ZeroTrust won't be able to configure system proxy." = "ZeroTrust 需要使用管理員權限安裝/更新一個幫助程序，否則 ZeroTrust 將無法設定系統代理。";
+"NetTrust needs to install/update a helper tool with administrator privileges, otherwise NetTrust won't be able to configure system proxy." = "NetTrust 需要使用管理員權限安裝/更新一個幫助程序，否則 NetTrust 將無法設定系統代理。";
 
 /* No comment provided by engineer. */
-"ZeroTrust Start Error!" = "ZeroTrust 啟動出錯";
+"NetTrust Start Error!" = "NetTrust 啟動出錯";
 
 /* No comment provided by engineer. */
-"ZeroTrust use a daemon helper to setup your system proxy. Please enable ZeroTrust in the Login Items under the Allow in the Background section and relaunch the app" = "ZeroTrust需要通過後台Daemon進程來設定系統代理，請在\"系統偏好設定->登錄項->允許在後台 中\"允許ZeroTrust";
+"NetTrust use a daemon helper to setup your system proxy. Please enable NetTrust in the Login Items under the Allow in the Background section and relaunch the app" = "NetTrust需要通過後台Daemon進程來設定系統代理，請在\"系統偏好設定->登錄項->允許在後台 中\"允許NetTrust";
 
 /* No comment provided by engineer. */
 "Click OK to quit the app and apply change." = "確認清理併退出軟件";
@@ -128,7 +128,7 @@
 "iCloud not available" = "iCloud 不可用";
 
 /* No comment provided by engineer. */
-"If you can not find ZeroTrust in the settings, you can try reset daemon" = "如果在設定裡沒找到ZeroTrust,可以嘗試重置守護程序";
+"If you can not find NetTrust in the settings, you can try reset daemon" = "如果在設定裡沒找到NetTrust,可以嘗試重置守護程序";
 
 /* No comment provided by engineer. */
 "Install" = "安裝";
@@ -146,7 +146,7 @@
 "Local Clients" = "本地程式";
 
 /* No comment provided by engineer. */
-"Need to Restart the ZeroTrust to Take effect, Please start clashX manually" = "需要重啟ZeroTrust生效，請手動啟動ZeroTrust";
+"Need to Restart the NetTrust to Take effect, Please start clashX manually" = "需要重啟NetTrust生效，請手動啟動NetTrust";
 
 /* No comment provided by engineer. */
 "Never" = "從未";
@@ -173,10 +173,10 @@
 "Open System Login Item Setting" = "打開系統登錄項設定";
 
 /* No comment provided by engineer. */
-"Please enable the location service for ZeroTrust to detect your current WiFi network's SSID name and provide the auto-suspend services." = "請允許 ZeroTrust 使用定位服務，以獲取您目前連接的 WiFi 名稱，並提供按需暫停服務。";
+"Please enable the location service for NetTrust to detect your current WiFi network's SSID name and provide the auto-suspend services." = "請允許 NetTrust 使用定位服務，以獲取您目前連接的 WiFi 名稱，並提供按需暫停服務。";
 
 /* No comment provided by engineer. */
-"Ports Open Fail, Please try to restart ZeroTrust" = "端口打開失敗，請嘗試重啟ZeroTrust";
+"Ports Open Fail, Please try to restart NetTrust" = "端口打開失敗，請嘗試重啟NetTrust";
 
 /* No comment provided by engineer. */
 "Prelease" = "Prelease";
@@ -185,13 +185,13 @@
 "Proxy Mode" = "出站模式";
 
 /* No comment provided by engineer. */
-"Proxy settings are changed by another process. ZeroTrust is no longer the default system proxy." = "代理設定被另一個程式更改。ZeroTrust 不再是默認的系統代理";
+"Proxy settings are changed by another process. NetTrust is no longer the default system proxy." = "代理設定被另一個程式更改。NetTrust 不再是默認的系統代理";
 
 /* No comment provided by engineer. */
 "Quit" = "退出";
 
 /* No comment provided by engineer. */
-"Quit ZeroTrust?" = "退出 ZeroTrust?";
+"Quit NetTrust?" = "退出 NetTrust?";
 
 /* No comment provided by engineer. */
 "Recent Connections" = "最近連線";
@@ -275,7 +275,7 @@
 "The status icon is coverd or hide by other app." = "狀態圖標被其他應用覆蓋或隱藏";
 
 /* No comment provided by engineer. */
-"This version of ZeroTrust contains a break change due to clash core 1.0 released. Check if your config is not working properly." = "此版本的 ZeroTrust 包含因 clash core 1.0 發布而導致的中斷更改。請檢查您的配置是否無法正常工作";
+"This version of NetTrust contains a break change due to clash core 1.0 released. Check if your config is not working properly." = "此版本的 NetTrust 包含因 clash core 1.0 發布而導致的中斷更改。請檢查您的配置是否無法正常工作";
 
 /* No comment provided by engineer. */
 "total: %d, success: %d" = "共計: %d, 成功: %d";

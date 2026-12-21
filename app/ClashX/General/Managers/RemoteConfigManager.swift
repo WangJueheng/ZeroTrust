@@ -460,7 +460,7 @@ class RemoteConfigManager {
             }
             if didUpdateSelectedConfig {
                 NSUserNotificationCenter.default.post(title: NSLocalizedString("Compatibility Config Auto-Upgraded", comment: ""),
-                                                      info: NSLocalizedString("The active ZeroTrust-generated remote compatibility config was upgraded to the geosite + geoip CN direct template. Your custom rule files were not changed.", comment: ""))
+                                                      info: NSLocalizedString("The active NetTrust-generated remote compatibility config was upgraded to the geosite + geoip CN direct template. Your custom rule files were not changed.", comment: ""))
                 AppDelegate.shared.updateConfig(showNotification: false)
             }
         }
